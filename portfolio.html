@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DevCore — Full-Stack Freelancer Portfolio</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #080c10;
+    --surface:   #0d1117;
+    --card:      #111820;
+    --border:    #1e2d3d;
+    --green:     #00ff88;
+    --violet:    #a855f7;
+    --cyan:      #22d3ee;
+    --orange:    #fb923c;
+    --text:      #c9d1d9;
+    --muted:     #4a5568;
+    --white:     #f0f6fc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    background-size: 200px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: .6;
+  }
+
+  /* ── TYPOGRAPHY ── */
+  .font-display { font-family: 'Syne', sans-serif; }
+  .font-mono    { font-family: 'Space Mono', monospace; }
+
+  /* ── SCANLINE EFFECT ── */
+  .scanlines::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,136,.015) 2px, rgba(0,255,136,.015) 4px);
+    pointer-events: none;
+  }
+
+  /* ── GLOW TEXT ── */
+  .glow-green  { text-shadow: 0 0 20px rgba(0,255,136,.6), 0 0 60px rgba(0,255,136,.2); }
+  .glow-violet { text-shadow: 0 0 20px rgba(168,85,247,.6), 0 0 60px rgba(168,85,247,.2); }
+
+  /* ── BORDER GLOW ── */
+  .border-glow-green  { box-shadow: 0 0 0 1px var(--green), 0 0 20px rgba(0,255,136,.15); }
+  .border-glow-violet { box-shadow: 0 0 0 1px var(--violet), 0 0 20px rgba(168,85,247,.15); }
+
+  /* ── GRID BG ── */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(0,255,136,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── CURSOR BLINK ── */
+  .cursor::after {
+    content: '█';
+    animation: blink 1s step-end infinite;
+    color: var(--green);
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* ── GLITCH ── */
+  @keyframes glitch {
+    0%,100% { clip-path: inset(0 0 100% 0); transform: skewX(0); }
+    10%      { clip-path: inset(20% 0 60% 0); transform: skewX(-2deg); }
+    20%      { clip-path: inset(60% 0 20% 0); transform: skewX(2deg); }
+    30%      { clip-path: inset(10% 0 80% 0); transform: skewX(0); }
+    40%      { clip-path: inset(80% 0 5%  0); transform: skewX(-1deg); }
+  }
+  .glitch { position: relative; }
+  .glitch::before, .glitch::after {
+    content: attr(data-text);
+    position: absolute; left: 0; top: 0;
+    width: 100%; height: 100%;
+    font-family: inherit; font-size: inherit; font-weight: inherit;
+  }
+  .glitch::before {
+    color: var(--cyan); opacity: .6;
+    animation: glitch 4s infinite 0.2s;
+  }
+  .glitch::after {
+    color: var(--violet); opacity: .6;
+    animation: glitch 4s infinite 0.8s;
+    transform: scaleX(-1);
+  }
+
+  /* ── PROGRESS BAR ── */
+  .skill-bar { background: var(--border); border-radius: 2px; overflow: hidden; height: 4px; }
+  .skill-fill {
+    height: 100%; border-radius: 2px;
+    background: linear-gradient(90deg, var(--green), var(--cyan));
+    box-shadow: 0 0 8px var(--green);
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+
+  /* ── CODE BLOCK ── */
+  .code-block {
+    background: #0a0e14;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-dots span {
+    width: 10px; height: 10px; border-radius: 50%; display: inline-block;
+  }
+
+  /* ── TAB ── */
+  .lang-tab {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all .25s;
+    font-family: 'Space Mono', monospace;
+    font-size: .75rem;
+    background: var(--card);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .lang-tab:hover  { border-color: var(--green); color: var(--green); }
+  .lang-tab.active { border-color: var(--green); color: var(--green); background: rgba(0,255,136,.07); box-shadow: 0 0 12px rgba(0,255,136,.15); }
+
+  /* ── CARD ── */
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+  }
+  .glass-card:hover {
+    border-color: rgba(0,255,136,.3);
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px rgba(0,0,0,.4), 0 0 30px rgba(0,255,136,.06);
+  }
+
+  /* ── TAG ── */
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: .65rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(0,255,136,.08);
+    border: 1px solid rgba(0,255,136,.2);
+    color: var(--green);
+  }
+  .tag-v { background: rgba(168,85,247,.08); border-color: rgba(168,85,247,.2); color: var(--violet); }
+  .tag-c { background: rgba(34,211,238,.08); border-color: rgba(34,211,238,.2); color: var(--cyan); }
+  .tag-o { background: rgba(251,146,60,.08); border-color: rgba(251,146,60,.2); color: var(--orange); }
+
+  /* ── BUTTON ── */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green), var(--cyan));
+    color: #000;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: .8rem;
+    padding: 12px 28px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: opacity .2s, transform .2s, box-shadow .2s;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+  }
+  .btn-primary:hover { opacity: .9; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,255,136,.3); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--green);
+    font-family: 'Space Mono', monospace;
+    font-size: .75rem;
+    padding: 10px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--green);
+    cursor: pointer;
+    transition: all .2s;
+    letter-spacing: .05em;
+  }
+  .btn-outline:hover { background: rgba(0,255,136,.08); box-shadow: 0 0 16px rgba(0,255,136,.2); }
+
+  /* ── INPUT ── */
+  .form-input {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--white);
+    padding: 12px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .9rem;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+    width: 100%;
+  }
+  .form-input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(0,255,136,.1); }
+  .form-input::placeholder { color: var(--muted); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    background: rgba(8,12,16,.85);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── STAT COUNTER ── */
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--green);
+    text-shadow: 0 0 20px rgba(0,255,136,.5);
+  }
+
+  /* ── TERMINAL ANIMATION ── */
+  @keyframes typewriter {
+    from { width: 0; }
+    to   { width: 100%; }
+  }
+  .typewriter {
+    overflow: hidden;
+    white-space: nowrap;
+    animation: typewriter 2s steps(40) forwards;
+  }
+
+  /* ── FADE IN ── */
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  .fade-up { animation: fadeUp .6s ease forwards; opacity: 0; }
+  .delay-1 { animation-delay: .15s; }
+  .delay-2 { animation-delay: .3s; }
+  .delay-3 { animation-delay: .45s; }
+  .delay-4 { animation-delay: .6s; }
+
+  /* ── DASHBOARD ── */
+  .dash-bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .dash-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1.5s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+
+  /* ── FLOATING SHAPES ── */
+  @keyframes float { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-20px) rotate(5deg); } }
+  .float-shape { animation: float 6s ease-in-out infinite; }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(32px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SECTION LABEL ── */
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: .7rem;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+
+  /* ── PROJECT STATUS ── */
+  .status-dot { width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow: 0 0 8px var(--green); animation: pulse 2s infinite; display:inline-block; }
+  @keyframes pulse { 0%,100%{ opacity:1; } 50%{ opacity:.4; } }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .glitch::before, .glitch::after { display: none; }
+  }
+</style>
+</head>
+<body class="scanlines">
+
+<!-- ══════════════════ NAV ══════════════════ -->
+<nav>
+  <div class="max-w-6xl mx-auto px-6 flex items-center justify-between h-16">
+    <div class="flex items-center gap-2">
+      <div class="w-2 h-2 rounded-full bg-green-400" style="box-shadow:0 0 8px #00ff88"></div>
+      <span class="font-mono text-sm text-white font-bold tracking-widest">MAH<span style="color:var(--green)">ER</span></span>
+    </div>
+    <div class="hidden md:flex items-center gap-8">
+      <a href="#skills"   class="font-mono text-xs text-gray-400 hover:text-green-400 transition-colors tracking-widest uppercase">//skills</a>
+      <a href="#projects" class="font-mono text-xs text-gray-400 hover:text-green-400 transition-colors tracking-widest uppercase">//projects</a>
+      <a href="#dashboard" class="font-mono text-xs text-gray-400 hover:text-green-400 transition-colors tracking-widest uppercase">//dashboard</a>
+      <a href="#contact"  class="font-mono text-xs text-gray-400 hover:text-green-400 transition-colors tracking-widest uppercase">//contact</a>
+    </div>
+    <button class="btn-primary text-xs" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'})">Hire Me →</button>
+  </div>
+</nav>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="relative min-h-screen flex items-center grid-bg pt-16 overflow-hidden">
+
+  <!-- decorative blobs -->
+  <div class="absolute top-20 right-0 w-96 h-96 rounded-full opacity-10 float-shape" style="background: radial-gradient(circle, var(--violet), transparent 70%); filter:blur(60px);"></div>
+  <div class="absolute bottom-20 left-0 w-80 h-80 rounded-full opacity-10" style="background: radial-gradient(circle, var(--cyan), transparent 70%); filter:blur(80px); animation:float 8s ease-in-out infinite 2s;"></div>
+  <div class="absolute top-1/2 left-1/2 w-40 h-40 rounded-full opacity-5 float-shape" style="background: var(--green); filter:blur(60px); animation-delay:4s;"></div>
+
+  <div class="max-w-6xl mx-auto px-6 py-24 relative z-10 w-full">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- LEFT TEXT -->
+      <div>
+        <div class="section-label fade-up mb-6">[ FULL-STACK FREELANCER ]</div>
+        <div class="mb-4 fade-up delay-1">
+          <div class="font-mono text-green-400 text-sm mb-2 opacity-70">$ whoami</div>
+          <h1 class="font-display text-5xl lg:text-7xl font-black text-white leading-none tracking-tight glitch" data-text="One Dev.">
+            One Dev.
+          </h1>
+          <h1 class="font-display text-5xl lg:text-7xl font-black leading-none tracking-tight mt-2" style="color:var(--green)">
+            Every Stack.
+          </h1>
+        </div>
+        <p class="text-gray-400 text-lg leading-relaxed fade-up delay-2 mt-6 max-w-lg">
+          I don't pick a lane , I own the highway. From Python APIs to React frontends and PHP enterprise backends, I ship production-grade software that scales.
+        </p>
+        <div class="flex flex-wrap gap-3 mt-8 fade-up delay-3">
+          <button class="btn-primary" onclick="document.getElementById('projects').scrollIntoView({behavior:'smooth'})">View Projects ↓</button>
+          <button class="btn-outline" onclick="document.getElementById('skills').scrollIntoView({behavior:'smooth'})">Explore Skills</button>
+        </div>
+
+        <!-- mini stats -->
+        <div class="flex gap-8 mt-12 fade-up delay-4">
+          <div>
+            <div class="stat-num" data-target="47">47</div>
+            <div class="font-mono text-xs text-gray-500 mt-1">Projects Shipped</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="3">3</div>
+            <div class="font-mono text-xs text-gray-500 mt-1">Languages Mastered</div>
+          </div>
+          <div>
+            <div class="stat-num" data-target="89">%</div>
+            <div class="font-mono text-xs text-gray-500 mt-1">Client Satisfaction %</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT TERMINAL -->
+      <div class="fade-up delay-2">
+        <div class="code-block" style="box-shadow: 0 0 60px rgba(0,255,136,.08), 0 0 0 1px rgba(0,255,136,.1);">
+          <div class="flex items-center gap-2 px-4 py-3 border-b border-gray-800">
+            <div class="code-dots flex gap-1.5">
+              <span style="background:#ff5f56"></span>
+              <span style="background:#ffbd2e"></span>
+              <span style="background:#27c93f"></span>
+            </div>
+            <span class="font-mono text-xs text-gray-500 ml-2">~/dev/portfolio — zsh</span>
+          </div>
+          <div class="p-6 font-mono text-sm leading-8">
+            <div class="text-gray-500">$ <span class="text-green-400">cat</span> skills.json</div>
+            <div id="terminal-output" class="mt-2 text-xs leading-7"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ LANGUAGE MATRIX ══════════════════ -->
+<section id="skills" class="py-28 relative">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-label mb-4">[ LANGUAGE MATRIX ]</div>
+      <h2 class="font-display text-4xl lg:text-5xl font-black text-white">My Tech <span style="color:var(--green)">Arsenal</span></h2>
+      <p class="text-gray-400 mt-4 max-w-lg mx-auto">Click any language to inspect my proficiency, use cases, and real code patterns.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="flex flex-wrap gap-3 justify-center mb-10 reveal">
+      <button class="lang-tab active" data-lang="js">JavaScript</button>
+      <button class="lang-tab" data-lang="py">Python</button>
+      <button class="lang-tab" data-lang="php">PHP</button>
+      <button class="lang-tab" data-lang="ts">TypeScript</button>
+      <button class="lang-tab" data-lang="go">Go</button>
+      <button class="lang-tab" data-lang="sql">SQL</button>
+    </div>
+
+    <!-- PANEL -->
+    <div id="lang-panel" class="glass-card p-8 reveal">
+      <div class="grid lg:grid-cols-2 gap-10">
+
+        <!-- LEFT: info -->
+        <div>
+          <div class="flex items-center gap-4 mb-6">
+            <div id="lang-icon" class="w-14 h-14 rounded-xl flex items-center justify-center text-2xl font-mono font-black" style="background:rgba(0,255,136,.1); color:var(--green); border:1px solid rgba(0,255,136,.2);">JS</div>
+            <div>
+              <div id="lang-name" class="font-display text-2xl font-bold text-white">JavaScript</div>
+              <div id="lang-role" class="font-mono text-xs text-gray-400 mt-0.5">Frontend & Node.js Backend</div>
+            </div>
+          </div>
+
+          <!-- skill bar -->
+          <div class="mb-6">
+            <div class="flex justify-between mb-2">
+              <span class="font-mono text-xs text-gray-400">Proficiency</span>
+              <span id="lang-level-txt" class="font-mono text-xs text-green-400">Expert — 95%</span>
+            </div>
+            <div class="skill-bar"><div id="lang-bar" class="skill-fill" style="width:95%"></div></div>
+          </div>
+
+          <p id="lang-desc" class="text-gray-400 text-sm leading-7 mb-6">
+            My primary language for 2+ years. I build interactive SPAs with React/Vue, server side APIs with Node.js/Express, real time features via WebSockets, and micro-frontends at scale. From vanilla ES2023 to complex monorepos, JS is my native tongue.
+          </p>
+
+          <div class="flex flex-wrap gap-2" id="lang-tags">
+            <span class="tag">React</span><span class="tag">Node.js</span><span class="tag">WebSockets</span><span class="tag">Webpack</span>
+          </div>
+        </div>
+
+        <!-- RIGHT: code block -->
+        <div>
+          <div class="code-block h-full">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-gray-800">
+              <div class="code-dots flex gap-1.5">
+                <span style="background:#ff5f56; width:10px; height:10px; border-radius:50;"></span>
+                <span style="background:#ffbd2e; width:10px; height:10px; border-radius:50%;"></span>
+                <span style="background:#27c93f; width:10px; height:10px; border-radius:50%;"></span>
+              </div>
+              <span id="lang-filename" class="font-mono text-xs text-gray-500">api.js</span>
+              <span class="font-mono text-xs text-green-400 opacity-60">● live</span>
+            </div>
+            <pre id="lang-code" class="p-5 text-xs font-mono leading-6 overflow-x-auto" style="color:#c9d1d9; min-height:200px;"></pre>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════ PROJECTS ══════════════════ -->
+<section id="projects" class="py-28 relative" style="background: linear-gradient(180deg, var(--bg) 0%, #090d13 100%);">
+  <div class="max-w-6xl mx-auto px-6">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-label mb-4">[ MOCK PROJECT GALLERY ]</div>
+      <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Work That <span style="color:var(--violet)">Speaks</span></h2>
+      <p class="text-gray-400 mt-4 max-w-lg mx-auto">A curated selection of client engagements across domains and technology stacks.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6">
+
+      <!-- PROJECT 1 -->
+      <div class="glass-card p-6 reveal flex flex-col">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:rgba(0,255,136,.1); border:1px solid rgba(0,255,136,.2);">🛒</div>
+          <div class="flex items-center gap-2">
+            <span class="status-dot"></span>
+            <span class="font-mono text-xs text-green-400">LIVE</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <span class="tag">Node.js</span><span class="tag-c tag">React</span><span class="tag-v tag">MongoDB</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-white mb-2">NexCart — E-Commerce Platform</h3>
+        <p class="text-gray-400 text-sm leading-6 mb-4 flex-1">
+          Features real time inventory, Stripe payments, AI-powered recommendations, and an admin dashboard with analytics. Reduced checkout abandonment by 34%.
+        </p>
+        <div class="border-t border-gray-800 pt-4 mt-auto">
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-green-400">£60k</div>
+              <div class="font-mono text-xs text-gray-500">Revenue/mo</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-cyan-400">8k</div>
+              <div class="font-mono text-xs text-gray-500">Users</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold" style="color:var(--violet)">99.9%</div>
+              <div class="font-mono text-xs text-gray-500">Uptime</div>
+            </div>
+          </div>
+          <button class="btn-outline w-full text-xs" onclick="openModal('nexcart')">View Case Study →</button>
+        </div>
+      </div>
+
+      <!-- PROJECT 2 -->
+      <div class="glass-card p-6 reveal flex flex-col" style="transition-delay:.1s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.2);">🧠</div>
+          <div class="flex items-center gap-2">
+            <span class="status-dot" style="background:var(--violet); box-shadow: 0 0 8px var(--violet);"></span>
+            <span class="font-mono text-xs" style="color:var(--violet)">CASE STUDY</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <span class="tag-v tag">Python</span><span class="tag-c tag">FastAPI</span><span class="tag tag">PostgreSQL</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-white mb-2">PulseMD — Health Analytics SaaS</h3>
+        <p class="text-gray-400 text-sm leading-6 mb-4 flex-1">
+          Clinical data platform for a US health-tech startup. Python ML pipeline processes 2M+ patient records, flags anomalies, and surfaces insights via a FastAPI backend consumed by a React dashboard.
+        </p>
+        <div class="border-t border-gray-800 pt-4 mt-auto">
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold" style="color:var(--violet)">20k+</div>
+              <div class="font-mono text-xs text-gray-500">Records</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-cyan-400">94%</div>
+              <div class="font-mono text-xs text-gray-500">ML Accuracy</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-green-400">3x</div>
+              <div class="font-mono text-xs text-gray-500">Faster Dx</div>
+            </div>
+          </div>
+          <button class="btn-outline w-full text-xs" style="color:var(--violet); border-color:var(--violet);" onclick="openModal('pulsemd')">View Case Study →</button>
+        </div>
+      </div>
+
+      <!-- PROJECT 3 -->
+      <div class="glass-card p-6 reveal flex flex-col" style="transition-delay:.2s">
+        <div class="flex items-start justify-between mb-4">
+          <div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:rgba(34,211,238,.1); border:1px solid rgba(34,211,238,.2);">🏦</div>
+          <div class="flex items-center gap-2">
+            <span class="status-dot" style="background:var(--cyan); box-shadow: 0 0 8px var(--cyan);"></span>
+            <span class="font-mono text-xs text-cyan-400">DELIVERED</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <span class="tag-o tag">PHP</span><span class="tag-c tag">Laravel</span><span class="tag-v tag">Vue.js</span>
+        </div>
+        <h3 class="font-display text-xl font-bold text-white mb-2">VaultEdge — Fintech Dashboard</h3>
+        <p class="text-gray-400 text-sm leading-6 mb-4 flex-1">
+          Laravel backend handles multi currency ledgers, forex APIs, compliance reporting, and role-based access for 200+ staff globally.
+        </p>
+        <div class="border-t border-gray-800 pt-4 mt-auto">
+          <div class="grid grid-cols-3 gap-3 mb-4">
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-cyan-400">100k</div>
+              <div class="font-mono text-xs text-gray-500">Processed/day</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold text-green-400">200+</div>
+              <div class="font-mono text-xs text-gray-500">Users</div>
+            </div>
+            <div class="text-center">
+              <div class="font-mono text-sm font-bold" style="color:var(--orange)">SOC2</div>
+              <div class="font-mono text-xs text-gray-500">Compliant</div>
+            </div>
+          </div>
+          <button class="btn-outline w-full text-xs" style="color:var(--cyan); border-color:var(--cyan);" onclick="openModal('vaultedge')">View Case Study →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ DASHBOARD ══════════════════ -->
+<section id="dashboard" class="py-28 relative">
+  <div class="absolute inset-0 grid-bg opacity-50"></div>
+  <div class="max-w-6xl mx-auto px-6 relative z-10">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-label mb-4">[ PERFORMANCE DASHBOARD ]</div>
+      <h2 class="font-display text-4xl lg:text-5xl font-black text-white">By the <span style="color:var(--cyan)">Numbers</span></h2>
+    </div>
+
+    <div class="grid lg:grid-cols-3 gap-6 mb-8">
+
+      <!-- Radar card -->
+      <div class="glass-card p-6 lg:col-span-2 reveal">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <div class="font-mono text-xs text-gray-500 mb-1">SKILL BREAKDOWN</div>
+            <div class="font-display text-lg font-bold text-white">Language Proficiency Matrix</div>
+          </div>
+          <div class="font-mono text-xs text-green-400 opacity-70">● live data</div>
+        </div>
+        <div class="space-y-4" id="skill-bars">
+          <div class="skill-row" data-pct="95">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">JavaScript / TypeScript</span><span class="font-mono text-xs text-green-400">95%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#00ff88,#22d3ee); box-shadow:0 0 6px #00ff88;"></div></div>
+          </div>
+          <div class="skill-row" data-pct="88">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">Python / Django / FastAPI</span><span class="font-mono text-xs" style="color:var(--violet)">88%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#a855f7,#ec4899); box-shadow:0 0 6px #a855f7;"></div></div>
+          </div>
+          <div class="skill-row" data-pct="82">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">PHP / Laravel / Symfony</span><span class="font-mono text-xs text-orange-400">82%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#fb923c,#f59e0b); box-shadow:0 0 6px #fb923c;"></div></div>
+          </div>
+          <div class="skill-row" data-pct="75">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">Go / Microservices</span><span class="font-mono text-xs text-cyan-400">75%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#22d3ee,#0ea5e9); box-shadow:0 0 6px #22d3ee;"></div></div>
+          </div>
+          <div class="skill-row" data-pct="90">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">SQL / PostgreSQL / Redis</span><span class="font-mono text-xs text-green-400">90%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#00ff88,#4ade80); box-shadow:0 0 6px #00ff88;"></div></div>
+          </div>
+          <div class="skill-row" data-pct="78">
+            <div class="flex justify-between mb-1.5"><span class="font-mono text-xs text-gray-300">DevOps / Docker / AWS</span><span class="font-mono text-xs text-yellow-400">78%</span></div>
+            <div class="dash-bar"><div class="dash-fill" style="background:linear-gradient(90deg,#eab308,#f59e0b); box-shadow:0 0 6px #eab308;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity feed -->
+      <div class="glass-card p-6 reveal" style="transition-delay:.1s">
+        <div class="font-mono text-xs text-gray-500 mb-1">RECENT ACTIVITY</div>
+        <div class="font-display text-lg font-bold text-white mb-5">Activity Log</div>
+        <div class="space-y-4 font-mono text-xs" id="activity-feed">
+          <div class="flex gap-3">
+            <div class="text-green-400 opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">Deployed NexCart v2.3.1</div>
+              <div class="text-gray-600 mt-0.5">2h ago · Node.js</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div style="color:var(--violet)" class="opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">ML model retrained , 94.2% acc</div>
+              <div class="text-gray-600 mt-0.5">5h ago · Python</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="text-cyan-400 opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">VaultEdge SOC2 audit passed</div>
+              <div class="text-gray-600 mt-0.5">1d ago · PHP/Laravel</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="text-orange-400 opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">New client onboarded , FinTech</div>
+              <div class="text-gray-600 mt-0.5">2d ago</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div class="text-green-400 opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">API gateway Go migration done</div>
+              <div class="text-gray-600 mt-0.5">3d ago · Go</div>
+            </div>
+          </div>
+          <div class="flex gap-3">
+            <div style="color:var(--violet)" class="opacity-50 shrink-0">▶</div>
+            <div>
+              <div class="text-gray-300">PostgreSQL query optimized 10x</div>
+              <div class="text-gray-600 mt-0.5">4d ago · SQL</div>
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-gray-800 mt-5 pt-4">
+          <div class="flex justify-between font-mono text-xs">
+            <span class="text-gray-500">Availability</span>
+            <span class="text-green-400 font-bold">Open to work ✓</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Metrics row -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 reveal">
+      <div class="glass-card p-5 text-center">
+        <div class="font-mono text-3xl font-bold text-green-400 glow-green">47</div>
+        <div class="font-mono text-xs text-gray-500 mt-2">Projects Delivered</div>
+      </div>
+      <div class="glass-card p-5 text-center">
+        <div class="font-mono text-3xl font-bold glow-violet" style="color:var(--violet)">3&nbsp;</div>
+        <div class="font-mono text-xs text-gray-500 mt-2">Languages Mastered</div>
+      </div>
+      <div class="glass-card p-5 text-center">
+        <div class="font-mono text-3xl font-bold text-cyan-400">4.4★</div>
+        <div class="font-mono text-xs text-gray-500 mt-2">Avg Client Rating</div>
+      </div>
+      <div class="glass-card p-5 text-center">
+        <div class="font-mono text-3xl font-bold text-orange-400">$150k</div>
+        <div class="font-mono text-xs text-gray-500 mt-2">Revenue Influenced</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════ CONTACT ══════════════════ -->
+<section id="contact" class="py-28 relative" style="background: linear-gradient(180deg, var(--bg) 0%, #060a0e 100%);">
+  <div class="max-w-4xl mx-auto px-6">
+
+    <div class="text-center mb-16 reveal">
+      <div class="section-label mb-4">[ START A PROJECT ]</div>
+      <h2 class="font-display text-4xl lg:text-5xl font-black text-white">Let's <span style="color:var(--green)">Build</span> Something.</h2>
+      <p class="text-gray-400 mt-4 max-w-lg mx-auto">Got a project in mind? Send a brief. I respond within 24h — usually much faster.</p>
+    </div>
+
+    <div class="glass-card p-10 reveal" style="border-color:rgba(0,255,136,.15);">
+      <div class="grid lg:grid-cols-2 gap-10">
+
+        <!-- Left: form -->
+        <div>
+          <div class="font-mono text-xs text-gray-500 mb-6">$ send_message --secure</div>
+
+          <div id="form-success" class="hidden mb-6 p-4 rounded-lg border border-green-400 bg-green-400/5">
+            <div class="flex items-center gap-3">
+              <span class="text-green-400 text-xl">✓</span>
+              <div>
+                <div class="font-mono text-sm text-green-400 font-bold">Message sent successfully!</div>
+                <div class="font-mono text-xs text-gray-400 mt-1">I'll get back to you within 24h.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="font-mono text-xs text-gray-400 block mb-2">// Your Name</label>
+              <input id="name" type="text" placeholder="John Smith" class="form-input">
+            </div>
+            <div>
+              <label class="font-mono text-xs text-gray-400 block mb-2">// Email Address</label>
+              <input id="email" type="email" placeholder="john@company.com" class="form-input">
+            </div>
+            <div>
+              <label class="font-mono text-xs text-gray-400 block mb-2">// Project Type</label>
+              <select id="project-type" class="form-input" style="cursor:pointer">
+                <option value="" style="background:#0d1117">Select a type...</option>
+                <option value="web" style="background:#0d1117">Web Application</option>
+                <option value="api" style="background:#0d1117">API / Backend</option>
+                <option value="ml" style="background:#0d1117">ML / Data Pipeline</option>
+                <option value="ecom" style="background:#0d1117">E-Commerce</option>
+                <option value="saas" style="background:#0d1117">SaaS Product</option>
+                <option value="other" style="background:#0d1117">Other</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-mono text-xs text-gray-400 block mb-2">// Project Brief</label>
+              <textarea id="message" placeholder="Tell me about your project, tech stack preference, timeline, and budget..." class="form-input" rows="4" style="resize:vertical"></textarea>
+            </div>
+            <button class="btn-primary w-full mt-2" onclick="submitForm()">
+              Send Message →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: info -->
+        <div class="border-t border-gray-800 pt-8 lg:border-t-0 lg:pt-0 lg:border-l lg:pl-10">
+          <div class="font-mono text-xs text-gray-500 mb-6">$ cat contact.json</div>
+
+          <div class="code-block p-5 font-mono text-xs leading-7 mb-8">
+            <span class="text-gray-500">{</span><br>
+            &nbsp;&nbsp;<span class="text-violet-400">"email"</span>: <span class="text-green-400">"mahersoo96@gmail.com"</span>,<br>
+            &nbsp;&nbsp;<span class="text-violet-400">"timezone"</span>: <span class="text-green-400">"UTC+1 - Tunis"</span>,<br>
+            &nbsp;&nbsp;<span class="text-violet-400">"response"</span>: <span class="text-green-400">"&lt; 24 hours"</span>,<br>
+            &nbsp;&nbsp;<span class="text-violet-400">"status"</span>: <span class="text-cyan-400">"open_to_work"</span>,<br>
+            &nbsp;&nbsp;<span class="text-violet-400">"rate"</span>: <span class="text-orange-400">"$30–$50"</span>,<br>
+            &nbsp;&nbsp;<span class="text-violet-400">"nda"</span>: <span class="text-green-400">true</span><br>
+            <span class="text-gray-500">}</span>
+          </div>
+
+          <div class="space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-green-400/10 border border-green-400/20 flex items-center justify-center text-sm">⚡</div>
+              <div>
+                <div class="font-mono text-xs text-white">Fast Delivery</div>
+                <div class="font-mono text-xs text-gray-500">Agile sprints, weekly updates</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:rgba(168,85,247,.1); border:1px solid rgba(168,85,247,.2);">🔒</div>
+              <div>
+                <div class="font-mono text-xs text-white">NDA Ready</div>
+                <div class="font-mono text-xs text-gray-500">Full IP transfer on completion</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-sm" style="background:rgba(34,211,238,.1); border:1px solid rgba(34,211,238,.2);">🌍</div>
+              <div>
+                <div class="font-mono text-xs text-white">Remote / Global</div>
+                <div class="font-mono text-xs text-gray-500">US, EU, MENA clients welcome</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer class="border-t border-gray-800 py-8">
+  <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+    <span class="font-mono text-xs text-gray-500">© 2024 DevCore. Built with <span class="text-green-400">love</span> and too much <span style="color:var(--violet)">coffee</span>.</span>
+    <div class="flex gap-6">
+      <a href="#" class="font-mono text-xs text-gray-500 hover:text-green-400 transition-colors">GitHub</a>
+      <a href="#" class="font-mono text-xs text-gray-500 hover:text-green-400 transition-colors">LinkedIn</a>
+      <a href="#" class="font-mono text-xs text-gray-500 hover:text-green-400 transition-colors">Twitter/X</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ══════════════════ MODAL ══════════════════ -->
+<div id="modal" class="fixed inset-0 z-[200] hidden items-center justify-center p-4">
+  <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal()"></div>
+  <div class="glass-card p-8 max-w-2xl w-full relative z-10 max-h-[90vh] overflow-y-auto">
+    <button onclick="closeModal()" class="absolute top-4 right-4 font-mono text-gray-400 hover:text-white text-xl leading-none">✕</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SCRIPT ══════════════════ -->
+<script>
+/* ─── LANGUAGE DATA ─── */
+const langs = {
+  js: {
+    icon:'JS', name:'JavaScript', role:'Frontend & Node.js Backend',
+    level:'Expert', pct:95,
+    desc:'My primary language for 2+ years. I build interactive SPAs with React/Vue, server-side APIs with Node.js/Express, real-time features via WebSockets, and micro-frontends at scale. From vanilla ES2023 to complex monorepos, JS is my native tongue.',
+    tags:['React','Node.js','WebSockets','Webpack','Next.js'],
+    filename:'api.js',
+    code:`// Express.js REST API with JWT auth
+const express = require('express');
+const jwt = require('jsonwebtoken');
+
+const app = express();
+app.use(express.json());
+
+// Auth middleware
+const auth = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) return res.status(401).json({ error: 'Unauthorized' });
+  try {
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
+    next();
+  } catch { res.status(403).json({ error: 'Forbidden' }); }
+};
+
+// Protected route
+app.get('/api/dashboard', auth, async (req, res) => {
+  const data = await db.metrics.findByUser(req.user.id);
+  res.json({ success: true, data });
+});
+
+app.listen(3000, () => console.log('🚀 Server online'));`
+  },
+  py: {
+    icon:'Py', name:'Python', role:'ML, Data Science & APIs',
+    level:'Advanced', pct:88,
+    desc:'I use Python for data pipelines, machine learning workflows (sklearn, PyTorch), and high-performance async APIs with FastAPI. Comfortable with pandas for ETL, Celery for task queues, and deploying ML models to production.',
+    tags:['FastAPI','PyTorch','pandas','Celery','Docker'],
+    filename:'ml_pipeline.py',
+    code:`# FastAPI ML inference endpoint
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+import torch, numpy as np
+
+app = FastAPI()
+model = torch.load("model.pt", weights_only=True)
+model.eval()
+
+class PredictRequest(BaseModel):
+    features: list[float]
+
+@app.post("/predict")
+async def predict(req: PredictRequest):
+    if len(req.features) != 128:
+        raise HTTPException(400, "Expected 128 features")
+    
+    tensor = torch.tensor([req.features], dtype=torch.float32)
+    
+    with torch.no_grad():
+        output = model(tensor)
+        prob = torch.sigmoid(output).item()
+    
+    return {
+        "prediction": int(prob > 0.5),
+        "confidence": round(prob, 4),
+        "model_version": "v2.1.0"
+    }`
+  },
+  php: {
+    icon:'PHP', name:'PHP', role:'Laravel / Symfony Enterprise Apps',
+    level:'Advanced', pct:82,
+    desc:'Deep experience with Laravel for large-scale enterprise systems — multi-tenant SaaS, complex Eloquent schemas, queue workers, and broadcasting. Also proficient in Symfony and raw PHP optimisation for legacy codebases.',
+    tags:['Laravel','Symfony','MySQL','Redis','REST/GraphQL'],
+    filename:'TreasuryController.php',
+    code:`<?php
+// Laravel — Multi-currency transfer controller
+namespace App\\Http\\Controllers;
+
+use App\\Models\\{Account, Transaction};
+use App\\Services\\ForexService;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+
+class TreasuryController extends Controller
+{
+    public function __construct(
+        private readonly ForexService $forex
+    ) {}
+
+    public function transfer(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'from_account' => 'required|uuid|exists:accounts,id',
+            'to_account'   => 'required|uuid|exists:accounts,id',
+            'amount'       => 'required|numeric|min:0.01',
+            'currency'     => 'required|string|size:3',
+        ]);
+
+        return DB::transaction(function () use ($validated) {
+            $rate = $this->forex->getRate($validated['currency'], 'USD');
+            $transaction = Transaction::create([...$validated, 'rate' => $rate]);
+            
+            return response()->json($transaction, 201);
+        });
+    }
+}`
+  },
+  ts: {
+    icon:'TS', name:'TypeScript', role:'Type-Safe Full-Stack Development',
+    level:'Expert', pct:92,
+    desc:'I write TypeScript by default for all serious projects. Strict mode, utility types, generics, conditional types — I leverage the full type system to ship robust, self-documenting codebases that junior devs can onboard into quickly.',
+    tags:['tRPC','Zod','Prisma','Next.js 14','ESLint'],
+    filename:'user.service.ts',
+    code:`// Type-safe service layer with Prisma + Zod
+import { z } from 'zod';
+import { prisma } from '@/lib/db';
+import type { User } from '@prisma/client';
+
+const CreateUserSchema = z.object({
+  email:    z.string().email(),
+  username: z.string().min(3).max(30).regex(/^[a-z0-9_]+$/),
+  role:     z.enum(['admin', 'user', 'viewer']).default('user'),
+});
+
+type CreateUserInput = z.infer<typeof CreateUserSchema>;
+
+export class UserService {
+  async create(input: CreateUserInput): Promise<User> {
+    const validated = CreateUserSchema.parse(input);
+    
+    const existing = await prisma.user.findUnique({
+      where: { email: validated.email },
+    });
+    if (existing) throw new Error('Email already registered');
+    
+    return prisma.user.create({ data: validated });
+  }
+
+  async findById(id: string): Promise<User | null> {
+    return prisma.user.findUnique({ where: { id } });
+  }
+}`
+  },
+  go: {
+    icon:'Go', name:'Go', role:'Microservices & High-Performance APIs',
+    level:'Proficient', pct:75,
+    desc:'I reach for Go when raw performance matters: HTTP microservices handling 50k+ req/s, concurrent data processors, gRPC services. The concurrency model (goroutines + channels) is superb for event-driven architectures.',
+    tags:['Gin','gRPC','goroutines','Docker','Kafka'],
+    filename:'gateway.go',
+    code:`// High-performance HTTP gateway with rate limiting
+package main
+
+import (
+    "context"
+    "log/slog"
+    "net/http"
+    "golang.org/x/time/rate"
+    "github.com/gin-gonic/gin"
+)
+
+type Gateway struct {
+    limiter *rate.Limiter
+}
+
+func NewGateway() *Gateway {
+    return &Gateway{
+        limiter: rate.NewLimiter(1000, 100), // 1000 req/s
+    }
+}
+
+func (g *Gateway) RateLimit() gin.HandlerFunc {
+    return func(c *gin.Context) {
+        ctx, cancel := context.WithTimeout(c.Request.Context(), 50*time.Millisecond)
+        defer cancel()
+
+        if err := g.limiter.WaitContext(ctx); err != nil {
+            c.AbortWithStatusJSON(http.StatusTooManyRequests,
+                gin.H{"error": "rate limit exceeded"})
+            return
+        }
+        c.Next()
+    }
+}
+
+func main() {
+    r := gin.New()
+    gw := NewGateway()
+    r.Use(gw.RateLimit())
+    slog.Info("Gateway running", "port", 8080)
+    r.Run(":8080")
+}`
+  },
+  sql: {
+    icon:'SQL', name:'SQL', role:'Database Architecture & Optimisation',
+    level:'Advanced', pct:90,
+    desc:'I design normalised relational schemas, write complex analytical queries, optimise slow queries with EXPLAIN ANALYZE, build materialised views and partitioned tables for billion-row datasets. Primary databases: PostgreSQL, MySQL. Also comfortable with Redis and ClickHouse.',
+    tags:['PostgreSQL','MySQL','Redis','ClickHouse','Migrations'],
+    filename:'analytics.sql',
+    code:`-- Windowed analytics: revenue by cohort with 30d rolling avg
+WITH monthly_revenue AS (
+  SELECT
+    DATE_TRUNC('month', created_at)          AS month,
+    DATE_TRUNC('month', u.created_at)        AS cohort,
+    SUM(o.total_amount)                      AS revenue,
+    COUNT(DISTINCT o.user_id)                AS paying_users
+  FROM orders o
+  JOIN users u ON u.id = o.user_id
+  WHERE o.status = 'completed'
+    AND o.created_at >= NOW() - INTERVAL '12 months'
+  GROUP BY 1, 2
+),
+rolling AS (
+  SELECT *,
+    AVG(revenue) OVER (
+      PARTITION BY cohort
+      ORDER BY month
+      ROWS BETWEEN 2 PRECEDING AND CURRENT ROW
+    ) AS rolling_30d_avg,
+    revenue / NULLIF(LAG(revenue) OVER (
+      PARTITION BY cohort ORDER BY month
+    ), 0) - 1  AS mom_growth
+  FROM monthly_revenue
+)
+SELECT * FROM rolling ORDER BY cohort, month;`
+  }
+};
+
+/* ─── RENDER LANGUAGE PANEL ─── */
+function renderLang(key) {
+  const l = langs[key];
+  if (!l) return;
+
+  document.querySelectorAll('.lang-tab').forEach(t => t.classList.toggle('active', t.dataset.lang === key));
+
+  // colors per language
+  const colors = { js:'#f0db4f', py:'#3776ab', php:'#8892be', ts:'#3178c6', go:'#00acd7', sql:'#336791' };
+  const col = colors[key] || 'var(--green)';
+
+  document.getElementById('lang-icon').textContent = l.icon;
+  document.getElementById('lang-icon').style.color = col;
+  document.getElementById('lang-icon').style.borderColor = col + '44';
+  document.getElementById('lang-icon').style.background = col + '18';
+  document.getElementById('lang-name').textContent = l.name;
+  document.getElementById('lang-role').textContent = l.role;
+  document.getElementById('lang-level-txt').textContent = `${l.level} — ${l.pct}%`;
+  document.getElementById('lang-desc').textContent = l.desc;
+  document.getElementById('lang-filename').textContent = l.filename;
+
+  // animate bar
+  const bar = document.getElementById('lang-bar');
+  bar.style.width = '0';
+  requestAnimationFrame(() => { setTimeout(() => { bar.style.width = l.pct + '%'; }, 50); });
+
+  // tags
+  const tagColors = ['','tag-v','tag-c','tag-o'];
+  document.getElementById('lang-tags').innerHTML = l.tags.map((t,i) =>
+    `<span class="tag ${tagColors[i%tagColors.length]}">${t}</span>`).join('');
+
+  // syntax highlight (basic)
+  document.getElementById('lang-code').innerHTML = highlight(l.code, key);
+}
+
+/* ─── VERY BASIC SYNTAX HIGHLIGHTER ─── */
+function highlight(code, lang) {
+  const kwMap = {
+    js:  ['const','let','var','function','async','await','return','if','else','try','catch','new','class','export','import','require','true','false','null','undefined'],
+    py:  ['def','class','import','from','return','if','else','elif','async','await','for','in','with','as','raise','try','except','True','False','None'],
+    php: ['function','return','class','public','private','protected','new','use','namespace','if','else','echo','$','->','::','true','false','null'],
+    ts:  ['const','let','type','interface','export','import','async','await','return','if','else','new','class','extends','implements','true','false','null','undefined'],
+    go:  ['func','var','const','package','import','return','if','else','for','range','go','defer','chan','struct','type','interface','nil','true','false'],
+    sql: ['SELECT','FROM','WHERE','JOIN','ON','GROUP','BY','ORDER','WITH','AS','AND','OR','NOT','IN','BETWEEN','HAVING','UNION','INSERT','UPDATE','DELETE','CREATE','TABLE','INDEX','DISTINCT','CASE','WHEN','THEN','END','NULL','COUNT','SUM','AVG','MAX','MIN','OVER','PARTITION','ROWS','PRECEDING','CURRENT','ROW','LAG','NULLIF','INTERVAL']
+  };
+
+  let escaped = code
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;');
+
+  // strings
+  escaped = escaped.replace(/(["'`])(.*?)\1/g, (m,q,s) => `<span style="color:#98c379">${q}${s}${q}</span>`);
+  // comments
+  escaped = escaped.replace(/(\/\/.*|#.*|--.*)/g, m => `<span style="color:#5c6370;font-style:italic">${m}</span>`);
+  // numbers
+  escaped = escaped.replace(/\b(\d+\.?\d*)\b/g, m => `<span style="color:#d19a66">${m}</span>`);
+  // keywords
+  const kws = kwMap[lang] || kwMap.js;
+  kws.forEach(kw => {
+    const re = new RegExp(`\\b(${kw})\\b`, 'g');
+    escaped = escaped.replace(re, `<span style="color:#c678dd">$1</span>`);
+  });
+
+  return escaped;
+}
+
+/* ─── TABS ─── */
+document.querySelectorAll('.lang-tab').forEach(tab => {
+  tab.addEventListener('click', () => renderLang(tab.dataset.lang));
+});
+renderLang('js');
+
+/* ─── TERMINAL ANIMATION ─── */
+const terminalLines = [
+  { txt: '{', color: '#4a5568' },
+  { txt: '  "name": "Maher Dev",', color: '#98c379' },
+  { txt: '  "role": "Full Stack Engineer",', color: '#98c379' },
+  { txt: '  "languages": [', color: '#4a5568' },
+  { txt: '    "JavaScript", "Python",', color: '#e06c75' },
+  { txt: '    "PHP", "TypeScript",', color: '#e06c75' },
+  { txt: '    "Go", "SQL"', color: '#e06c75' },
+  { txt: '  ],', color: '#4a5568' },
+  { txt: '  "yearsXP": 3,', color: '#d19a66' },
+  { txt: '  "available": true', color: '#00ff88' },
+  { txt: '}', color: '#4a5568' },
+];
+const termEl = document.getElementById('terminal-output');
+let li = 0;
+function typeLine() {
+  if (li >= terminalLines.length) return;
+  const l = terminalLines[li++];
+  const div = document.createElement('div');
+  div.style.color = l.color;
+  div.textContent = '';
+  termEl.appendChild(div);
+  let ci = 0;
+  const iv = setInterval(() => {
+    div.textContent += l.txt[ci++];
+    if (ci >= l.txt.length) { clearInterval(iv); setTimeout(typeLine, 80); }
+  }, 30);
+}
+setTimeout(typeLine, 600);
+
+/* ─── COUNTER ANIMATION ─── */
+function animateCounter(el, target) {
+  let cur = 0;
+  const step = Math.ceil(target / 60);
+  const iv = setInterval(() => {
+    cur = Math.min(cur + step, target);
+    el.textContent = cur + (target === 98 ? '%' : '');
+    if (cur >= target) clearInterval(iv);
+  }, 24);
+}
+const counterEls = document.querySelectorAll('.stat-num[data-target]');
+let countersStarted = false;
+function startCounters() {
+  if (countersStarted) return;
+  countersStarted = true;
+  counterEls.forEach(el => animateCounter(el, +el.dataset.target));
+}
+
+/* ─── SCROLL REVEAL ─── */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // skill bar animation
+      if (e.target.classList.contains('glass-card') && e.target.querySelector('.dash-fill')) {
+        e.target.querySelectorAll('.skill-row').forEach((row, i) => {
+          setTimeout(() => {
+            const fill = row.querySelector('.dash-fill');
+            if (fill) fill.style.width = row.dataset.pct + '%';
+          }, i * 120);
+        });
+      }
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Watch for hero section to start counters
+const heroObserver = new IntersectionObserver(entries => {
+  if (entries[0].isIntersecting) startCounters();
+}, { threshold: 0.3 });
+const statSection = document.querySelector('.stat-num');
+if (statSection) heroObserver.observe(statSection.closest('section') || statSection);
+
+// Also start on scroll
+window.addEventListener('scroll', () => { if (window.scrollY > 200) startCounters(); }, { once: true });
+setTimeout(startCounters, 1500);
+
+/* ─── SKILL BAR SCROLL TRIGGER ─── */
+const dashObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('#skill-bars .skill-row').forEach((row, i) => {
+        setTimeout(() => {
+          const fill = row.querySelector('.dash-fill');
+          if (fill) fill.style.width = row.dataset.pct + '%';
+        }, i * 150);
+      });
+      dashObserver.disconnect();
+    }
+  });
+}, { threshold: 0.3 });
+const dashSection = document.getElementById('skill-bars');
+if (dashSection) dashObserver.observe(dashSection);
+
+/* ─── MODAL DATA ─── */
+const modals = {
+  nexcart: {
+    title: '🛒 NexCart — E-Commerce Platform',
+    tags: ['Node.js','React','MongoDB','Stripe','Redis'],
+    desc: 'A high-traffic fashion e-commerce platform serving 12,000 monthly active users in the UK. Built a custom cart engine with real-time inventory locking, Stripe payment integration with 3DS2 support, and an AI recommendation system that increased average order value by 22%.',
+    stack: 'Frontend: React + Next.js + Tailwind CSS\nBackend: Node.js + Express.js\nDatabase: MongoDB Atlas + Redis Cache\nPayments: Stripe\nInfra: AWS EC2 + CloudFront + S3',
+    outcome: 'Reduced checkout abandonment from 71% to 37%. Scaled from 500 to 12,000 users in 4 months.',
+    dur: '4 months', budget: '£18,000', client: 'UK Fashion Brand'
+  },
+  pulsemd: {
+    title: '🧠 PulseMD — Health Analytics SaaS',
+    tags: ['Python','FastAPI','PostgreSQL','PyTorch','Celery'],
+    desc: 'End-to-end clinical analytics platform processing 2M+ patient records. Built a PyTorch anomaly-detection model that surfaces early warning flags with 94% accuracy. A Celery worker pipeline processes overnight batch jobs and populates a FastAPI backend consumed by a React dashboard.',
+    stack: 'Backend: Python + FastAPI\nML: PyTorch + scikit-learn + pandas\nDatabase: PostgreSQL + TimescaleDB\nQueue: Celery + RabbitMQ\nInfra: Docker + GCP',
+    outcome: '94.2% diagnostic accuracy. Reduced average clinical review time by 3x. HIPAA compliant.',
+    dur: '6 months', budget: '$32,000', client: 'US Health-Tech Startup'
+  },
+  vaultedge: {
+    title: '🏦 VaultEdge — Fintech Dashboard',
+    tags: ['PHP','Laravel','Vue.js','MySQL','Redis'],
+    desc: 'Enterprise treasury management system handling $4M+ in daily transactions for a UAE-based fintech. Laravel backend manages multi-currency ledgers, live forex rate consumption, role-based access control across 200+ global staff, and automated SOC2-compliant audit logs.',
+    stack: 'Frontend: Vue.js + Vuex\nBackend: PHP 8.2 + Laravel 11\nDatabase: MySQL 8 + Redis\nAPIs: Open Exchange Rates, SWIFT\nCompliance: SOC2 Type II',
+    outcome: 'Passed SOC2 Type II audit. Zero security incidents. Staff onboarding reduced from 2 weeks to 2 days.',
+    dur: '8 months', budget: '$48,000', client: 'UAE Fintech Firm'
+  }
+};
+
+function openModal(key) {
+  const m = modals[key];
+  if (!m) return;
+  const tagHtml = m.tags.map(t => `<span class="tag mr-1">${t}</span>`).join('');
+  document.getElementById('modal-content').innerHTML = `
+    <div class="font-display text-2xl font-bold text-white mb-3">${m.title}</div>
+    <div class="flex flex-wrap gap-2 mb-5">${tagHtml}</div>
+    <p class="text-gray-400 text-sm leading-7 mb-6">${m.desc}</p>
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="glass-card p-4 text-center"><div class="font-mono text-xs text-green-400 font-bold">${m.dur}</div><div class="font-mono text-xs text-gray-500 mt-1">Duration</div></div>
+      <div class="glass-card p-4 text-center"><div class="font-mono text-xs text-violet-400 font-bold">${m.budget}</div><div class="font-mono text-xs text-gray-500 mt-1">Budget</div></div>
+      <div class="glass-card p-4 text-center"><div class="font-mono text-xs text-cyan-400 font-bold text-center" style="font-size:.6rem">${m.client}</div><div class="font-mono text-xs text-gray-500 mt-1">Client</div></div>
+    </div>
+    <div class="code-block p-4 mb-5">
+      <div class="font-mono text-xs text-gray-500 mb-2">// Tech Stack</div>
+      <pre class="font-mono text-xs text-green-400 whitespace-pre-wrap leading-6">${m.stack}</pre>
+    </div>
+    <div class="p-4 rounded-lg border border-green-400/20 bg-green-400/5">
+      <div class="font-mono text-xs text-green-400 font-bold mb-1">✓ Outcome</div>
+      <div class="font-mono text-xs text-gray-300">${m.outcome}</div>
+    </div>
+  `;
+  const modal = document.getElementById('modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeModal() {
+  const modal = document.getElementById('modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+/* ─── FORM SUBMIT ─── */
+function submitForm() {
+  const name    = document.getElementById('name').value.trim();
+  const email   = document.getElementById('email').value.trim();
+  const message = document.getElementById('message').value.trim();
+  const project = document.getElementById('project-type').value;
+ 
+  // Validate
+  let hasError = false;
+  ['name','email','message'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el.value.trim()) {
+      el.style.borderColor = '#ef4444';
+      el.style.boxShadow   = '0 0 0 3px rgba(239,68,68,0.15)';
+      setTimeout(() => { el.style.borderColor = ''; el.style.boxShadow = ''; }, 2500);
+      hasError = true;
+    }
+  });
+  if (hasError) return;
+ 
+  const btn = document.querySelector('button[onclick="submitForm()"]');
+  btn.textContent = 'Sending...';
+  btn.disabled    = true;
+  btn.style.opacity = '0.7';
+ 
+  fetch('https://formspree.io/f/mdavokbv', {
+    method:  'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify({ name, email, message, project_type: project })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.ok) {
+      document.getElementById('form-success').classList.remove('hidden');
+      ['name','email','message','project-type'].forEach(id => document.getElementById(id).value = '');
+    } else {
+      const errMsg = data.errors ? data.errors.map(e => e.message).join(', ') : 'Submission failed.';
+      alert('Error: ' + errMsg + '\n\nOr email me directly: mahersoo96@gmail.com');
+    }
+  })
+  .catch(() => {
+    alert('Network error — please email me directly at mahersoo96@gmail.com');
+  })
+  .finally(() => {
+    btn.textContent  = 'Send Message →';
+    btn.disabled     = false;
+    btn.style.opacity = '1';
+  });
+}
+ 
+/* ─── MOBILE NAV TOGGLE ─── */
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
+ 
